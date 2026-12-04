@@ -19,6 +19,11 @@ ENTRY = (
 
 
 def main():
+    # Rationale: fail loudly instead of publishing an empty or malformed
+    # call if ENTRY is ever edited by hand — downstream readers trust
+    # that /output/entry.txt always holds a complete, checkable call.
+    if not ENTRY.strip() or "$" not in ENTRY or "Invalidation" not in ENTRY:
+        raise ValueError("ENTRY malformed: need a priced SOL call plus invalidation")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
